@@ -35,7 +35,7 @@ iOS 14 or newer. For a Tauri app, use [1billion-tauri](https://github.com/clowk-
 In Xcode: **File → Add Package Dependencies**, with `https://github.com/clowk-in/1billion-swift`. Or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/clowk-in/1billion-swift", branch: "main")
+.package(url: "https://github.com/clowk-in/1billion-swift", from: "0.1.0")
 ```
 
 Then add **Push Notifications** in **Signing & Capabilities** of your app.
