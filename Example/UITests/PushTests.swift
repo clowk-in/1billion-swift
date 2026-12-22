@@ -13,7 +13,11 @@ final class PushTests: XCTestCase {
 
     func test1RegisterGivesTheToken() {
         app.launch()
-        app.buttons["Register"].tap()
+
+        let button = app.buttons["Register"]
+
+        XCTAssertTrue(button.waitForExistence(timeout: 20))
+        button.tap()
 
         let allow = springboard.alerts.buttons.element(boundBy: 1)
 
