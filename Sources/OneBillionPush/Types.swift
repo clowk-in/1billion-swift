@@ -1,6 +1,6 @@
 import Foundation
 
-public let oneBillionPushVersion = "0.0.0"
+public let oneBillionPushVersion = "0.1.0"
 
 /// What the person decided about notifications.
 public enum Permission: String, Sendable {
