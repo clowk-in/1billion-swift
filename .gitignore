@@ -1,0 +1,6 @@
+.build
+.swiftpm
+.DS_Store
+Example/Example.xcodeproj
+Example/App/Info.plist
+Example/App/Example.entitlements

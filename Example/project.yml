@@ -1,0 +1,48 @@
+# The project of the example: `make example` (needs XcodeGen).
+name: Example
+options:
+  bundleIdPrefix: in.clowk.onebillion
+  deploymentTarget:
+    iOS: "15.0"
+packages:
+  OneBillionPush:
+    path: ..
+targets:
+  Example:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: OneBillionPush
+    info:
+      path: App/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+    entitlements:
+      path: App/Example.entitlements
+      properties:
+        aps-environment: development
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: in.clowk.onebillion.example
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Example
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Example:
+    build:
+      targets:
+        Example: all
+        UITests: [test]
+    test:
+      targets: [UITests]
