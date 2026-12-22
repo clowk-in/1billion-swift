@@ -1,7 +1,8 @@
 name: CI
 
-# The unit tests, and a build for iOS, on each pull request and each push to main. When they pass on a release
-# commit (the commit "release: X.Y.Z" that make tag pushes with its tag vX.Y.Z), the last job makes the GitHub
+# The unit tests, on each pull request and each push to main. They run on Linux: a macOS runner can wait a long time in
+# the queue. The build for iOS is in ios.yml, by hand only. When the tests pass on a release commit (the commit
+# "release: X.Y.Z" that make tag pushes with its tag vX.Y.Z), the last job makes the GitHub
 # release (release.yml). Swift Package Manager reads the tag, so there is nothing more to publish.
 
 on:
@@ -19,17 +20,15 @@ permissions:
 
 jobs:
   swift:
-    runs-on: macos-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    timeout-minutes: 8
 
     steps:
       - uses: actions/checkout@v4
 
       - name: Tests
         run: swift test
-
-      - name: Build for iOS
-        run: xcodebuild build -quiet -scheme 1billion-swift -destination 'generic/platform=iOS'
 
   shellcheck:
     runs-on: ubuntu-latest

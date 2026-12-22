@@ -42,6 +42,7 @@ make simulator   # one minute: the token, a push, a tap in the background, a tap
 - `make tag patch|minor|major` (`scripts/release.sh`) bumps the version in `Sources/OneBillionPush/Types.swift`, closes the `Unreleased` section of `CHANGELOG.md`, commits `release: X.Y.Z`, tags `vX.Y.Z` and
   asks before the push. `YES=1` pushes without asking. `make tag X.Y.Z` sets an exact version (higher than the latest tag), when needed. `make -n tag minor` is a dry run.
 - A commit `tag(patch|minor|major): ...` on `main` does the same through `tag.yml`, after CI passes.
+- The CI runs only `swift test`, on Linux, so it does not see the code with UIKit. Run `make simulator` before a release.
 - CI tests the release commit, then `release.yml` makes the GitHub release.
 - Never push a `v*` tag by hand: the version in the code must match it.
 

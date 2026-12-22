@@ -1,0 +1,21 @@
+name: iOS
+
+# The build for iOS. It needs a macOS runner, which can wait a long time in the queue, so it runs by hand only
+# (gh workflow run ios.yml) and no release waits for it. The normal place for it is a Mac: make simulator.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build for iOS
+        run: xcodebuild build -quiet -scheme 1billion-swift -destination 'generic/platform=iOS'
