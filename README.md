@@ -54,9 +54,42 @@ func application(_ application: UIApplication, didFinishLaunchingWithOptions opt
 }
 ```
 
+A SwiftUI app needs a delegate for it:
+
+```swift
+@main
+struct MyApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate // the class with the method above
+
+    var body: some Scene {
+        WindowGroup { ContentView() }
+    }
+}
+```
+
+## Ask for the permission
+
+`register()` asks by itself, so most apps need nothing more. To show a screen of your own first, look at the answer and
+ask when you want:
+
+```swift
+switch await OneBillionPush.shared.permission() {
+case .prompt:
+    // Nobody asked yet. Say why a push is useful, then ask:
+    let answer = try await OneBillionPush.shared.requestPermission() // .granted or .denied
+case .denied:
+    // iOS does not ask again. Only the Settings app changes it:
+    await UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
+case .granted:
+    break
+}
+```
+
+`requestPermission()` only asks, for alerts, sounds and badges. To get the token, call `register()`.
+
 ## Register the device
 
-Say first why a push is useful, and call `register` after a tap of the person: iOS asks one time only.
+Call `register` after a tap of the person: iOS asks one time only.
 
 ```swift
 if let device = try await OneBillionPush.shared.register() {
@@ -95,15 +128,67 @@ the next person in this phone can get a push of the one before.
 
 ## All the calls
 
-| Call | What |
+All are in `OneBillionPush.shared`, on the main actor.
+
+### `start()`
+
+Gets ready for the token and the taps. Call it one time, before the end of the launch. It asks the person nothing.
+
+### `permission() async -> Permission`
+
+What the person decided: `.granted`, `.denied` or `.prompt` (nobody asked yet). It asks nothing.
+
+### `requestPermission() async throws -> Permission`
+
+Shows the question of iOS, one time only. After an answer, it gives the same one and shows nothing.
+
+### `register() async throws -> Device?`
+
+Asks for the permission when nobody answered yet, and gives the `Device`, or `nil` when the person said no. It throws when
+Apple gives no token, for example with no network or without the Push Notifications capability.
+
+### `unregister()`
+
+This device stops to receive. Call `register()` to start again.
+
+### `onDevice: ((Device) -> Void)?`
+
+Each token that Apple gives, also the one of `register()`. Use it to send every token to your backend from one place:
+
+```swift
+OneBillionPush.shared.onDevice = { device in
+    Task { try? await backend.save(device) }
+}
+```
+
+### `onReceived: ((PushNotification) -> Void)?`
+
+A push that arrived with the app open.
+
+### `onTapped: ((PushNotification) -> Void)?`
+
+A tap on a push, also the one that opened the app.
+
+### `foreground: UNNotificationPresentationOptions`
+
+What iOS shows for a push that arrives with the app open. The default is `[.banner, .list, .sound, .badge]`. To show
+nothing:
+
+```swift
+OneBillionPush.shared.foreground = []
+```
+
+### `didRegister(deviceToken:)` and `didFailToRegister(error:)`
+
+Only for an app that has the two token methods in a delegate of its own: see "Good to know".
+
+### The types
+
+| Type | Fields |
 |---|---|
-| `start()` | gets ready for the token and the taps |
-| `permission()` | `.granted`, `.denied` or `.prompt` |
-| `requestPermission()` | asks the person, and gives the same answers |
-| `register()` | asks when needed, and gives a `Device` or `nil` |
-| `unregister()` | this device stops to receive |
-| `onDevice` | each token that Apple gives |
-| `onReceived`, `onTapped` | a `PushNotification`: `title`, `body` and `data` |
+| `Device` | `token`, `platform` (always `ios`), `sandbox`. It is `Codable` |
+| `PushNotification` | `title`, `body`, `data` (`[String: String]`) |
+| `Permission` | `.granted`, `.denied`, `.prompt` |
 
 ## Good to know
 

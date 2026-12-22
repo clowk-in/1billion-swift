@@ -4,9 +4,9 @@ name: tag
 # since the last tag has a subject like (the most recent one wins, merged
 # commits count):
 #
-#   tag(patch): fix the scope of the worker
+#   tag(patch): keep the tap that opened the app
 #   tag(minor): add a quiet notification
-#   tag(major): drop Node 22
+#   tag(major): drop iOS 14
 #
 # this workflow runs scripts/release.sh, the same script as make tag: it
 # bumps the version, closes the Unreleased section of CHANGELOG.md, and
